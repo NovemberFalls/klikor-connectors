@@ -1,0 +1,132 @@
+{
+  "klikorConnector": 1,
+  "id": "slack-status",
+  "name": "Slack Status",
+  "version": "1.0.0",
+  "author": "Klikor",
+  "description": "Set or clear your Slack status and pause notifications from a button press.",
+  "setup": [
+    "Create a Slack app and add a user token with the users.profile:write and dnd:write scopes.",
+    "Paste the user token and choose Save.",
+    "Put {c_slack_status.state.snoozed} in a button label to show whether notifications are paused.",
+    "Turn on Enable."
+  ],
+  "hosts": [
+    "slack.com"
+  ],
+  "config": [
+    {
+      "key": "token",
+      "label": "User token",
+      "type": "secret",
+      "required": true,
+      "help": "A Slack app user token with users.profile:write and dnd:write"
+    }
+  ],
+  "actions": [
+    {
+      "id": "set_status",
+      "name": "Set status",
+      "request": {
+        "method": "POST",
+        "url": "https://slack.com/api/users.profile.set",
+        "headers": {
+          "Authorization": "Bearer {config.token}",
+          "Content-Type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "profile": {
+            "status_text": "{param.text}",
+            "status_emoji": "{param.emoji}"
+          }
+        }
+      },
+      "params": [
+        {
+          "key": "text",
+          "label": "Status text",
+          "type": "text",
+          "default": "In a meeting"
+        },
+        {
+          "key": "emoji",
+          "label": "Status emoji",
+          "type": "text",
+          "default": ":calendar:"
+        }
+      ]
+    },
+    {
+      "id": "clear_status",
+      "name": "Clear status",
+      "request": {
+        "method": "POST",
+        "url": "https://slack.com/api/users.profile.set",
+        "headers": {
+          "Authorization": "Bearer {config.token}",
+          "Content-Type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "profile": {
+            "status_text": "",
+            "status_emoji": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "snooze",
+      "name": "Pause notifications",
+      "request": {
+        "method": "POST",
+        "url": "https://slack.com/api/dnd.setSnooze?num_minutes={param.minutes}",
+        "headers": {
+          "Authorization": "Bearer {config.token}"
+        }
+      },
+      "params": [
+        {
+          "key": "minutes",
+          "label": "Minutes",
+          "type": "select",
+          "options": [
+            "15",
+            "30",
+            "60",
+            "120"
+          ],
+          "default": "30"
+        }
+      ]
+    },
+    {
+      "id": "end_snooze",
+      "name": "Resume notifications",
+      "request": {
+        "method": "POST",
+        "url": "https://slack.com/api/dnd.endSnooze",
+        "headers": {
+          "Authorization": "Bearer {config.token}"
+        }
+      }
+    }
+  ],
+  "state": {
+    "poll": [
+      {
+        "id": "dnd",
+        "intervalSec": 60,
+        "request": {
+          "method": "GET",
+          "url": "https://slack.com/api/dnd.info",
+          "headers": {
+            "Authorization": "Bearer {config.token}"
+          }
+        },
+        "map": {
+          "snoozed": "snooze_enabled"
+        }
+      }
+    ]
+  }
+}

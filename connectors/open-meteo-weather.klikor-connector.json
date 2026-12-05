@@ -1,0 +1,69 @@
+{
+  "klikorConnector": 1,
+  "id": "open-meteo-weather",
+  "name": "Weather (Open-Meteo)",
+  "version": "1.0.0",
+  "author": "Klikor",
+  "description": "Shows current temperature, humidity and wind for your location on button tiles.",
+  "setup": [
+    "No account is needed.",
+    "Enter the latitude and longitude of your location, for example 40.71 and -74.01.",
+    "Enter fahrenheit or celsius for the temperature unit, then choose Save.",
+    "Put {c_open_meteo_weather.state.temperature} in a button label to show the temperature.",
+    "Turn on Enable."
+  ],
+  "hosts": [
+    "api.open-meteo.com"
+  ],
+  "config": [
+    {
+      "key": "latitude",
+      "label": "Latitude",
+      "type": "text",
+      "required": true,
+      "placeholder": "40.71"
+    },
+    {
+      "key": "longitude",
+      "label": "Longitude",
+      "type": "text",
+      "required": true,
+      "placeholder": "-74.01"
+    },
+    {
+      "key": "units",
+      "label": "Temperature unit",
+      "type": "text",
+      "placeholder": "fahrenheit",
+      "help": "fahrenheit or celsius"
+    }
+  ],
+  "actions": [
+    {
+      "id": "refresh",
+      "name": "Refresh",
+      "request": {
+        "method": "GET",
+        "url": "https://api.open-meteo.com/v1/forecast?latitude={config.latitude}&longitude={config.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&temperature_unit={config.units}"
+      }
+    }
+  ],
+  "state": {
+    "poll": [
+      {
+        "id": "current",
+        "intervalSec": 600,
+        "request": {
+          "method": "GET",
+          "url": "https://api.open-meteo.com/v1/forecast?latitude={config.latitude}&longitude={config.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&temperature_unit={config.units}"
+        },
+        "map": {
+          "temperature": "current.temperature_2m",
+          "humidity": "current.relative_humidity_2m",
+          "wind": "current.wind_speed_10m",
+          "code": "current.weather_code"
+        }
+      }
+    ]
+  }
+}

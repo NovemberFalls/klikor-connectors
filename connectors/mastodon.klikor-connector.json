@@ -1,0 +1,57 @@
+{
+  "klikorConnector": 1,
+  "id": "mastodon",
+  "name": "Mastodon",
+  "version": "1.0.0",
+  "author": "Klikor",
+  "description": "Post a status to your Mastodon account from a button press.",
+  "setup": [
+    "Enter your Mastodon server, for example mastodon.social.",
+    "Create an application under Preferences, Development with the write:statuses scope and paste its access token.",
+    "Choose Save.",
+    "Turn on Enable."
+  ],
+  "hosts": [
+    "config:server"
+  ],
+  "config": [
+    {
+      "key": "server",
+      "label": "Server",
+      "type": "host",
+      "required": true,
+      "placeholder": "mastodon.social"
+    },
+    {
+      "key": "token",
+      "label": "Access token",
+      "type": "secret",
+      "required": true,
+      "help": "Create an application under Preferences, Development with the write:statuses scope"
+    }
+  ],
+  "actions": [
+    {
+      "id": "post",
+      "name": "Post status",
+      "request": {
+        "method": "POST",
+        "url": "https://{config.server}/api/v1/statuses",
+        "headers": {
+          "Authorization": "Bearer {config.token}"
+        },
+        "body": {
+          "status": "{param.text}"
+        }
+      },
+      "params": [
+        {
+          "key": "text",
+          "label": "Text",
+          "type": "text",
+          "default": "Going live now"
+        }
+      ]
+    }
+  ]
+}

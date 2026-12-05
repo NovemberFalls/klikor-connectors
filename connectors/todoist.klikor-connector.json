@@ -1,0 +1,55 @@
+{
+  "klikorConnector": 1,
+  "id": "todoist",
+  "name": "Todoist",
+  "version": "1.0.0",
+  "author": "Klikor",
+  "description": "Add a task to Todoist from a button press.",
+  "setup": [
+    "Open Todoist settings, then Integrations, and copy your API token.",
+    "Paste the token and choose Save.",
+    "Turn on Enable."
+  ],
+  "hosts": [
+    "api.todoist.com"
+  ],
+  "config": [
+    {
+      "key": "token",
+      "label": "API token",
+      "type": "secret",
+      "required": true
+    }
+  ],
+  "actions": [
+    {
+      "id": "add_task",
+      "name": "Add task",
+      "request": {
+        "method": "POST",
+        "url": "https://api.todoist.com/api/v1/tasks",
+        "headers": {
+          "Authorization": "Bearer {config.token}"
+        },
+        "body": {
+          "content": "{param.content}",
+          "due_string": "{param.due}"
+        }
+      },
+      "params": [
+        {
+          "key": "content",
+          "label": "Task",
+          "type": "text",
+          "default": "New task"
+        },
+        {
+          "key": "due",
+          "label": "Due",
+          "type": "text",
+          "default": "today"
+        }
+      ]
+    }
+  ]
+}

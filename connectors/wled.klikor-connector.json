@@ -1,0 +1,95 @@
+{
+  "klikorConnector": 1,
+  "id": "wled",
+  "name": "WLED Lights",
+  "version": "1.0.0",
+  "author": "Klikor",
+  "description": "Turn WLED lights on, off or toggle them, load a preset, and show their state.",
+  "setup": [
+    "Find the IP address of your WLED device in your router or the WLED app.",
+    "Enter that address in the WLED address field and choose Save.",
+    "Put {c_wled.state.on} in a button label to show whether the lights are on.",
+    "Turn on Enable."
+  ],
+  "hosts": [
+    "config:host"
+  ],
+  "config": [
+    {
+      "key": "host",
+      "label": "WLED address",
+      "type": "host",
+      "required": true,
+      "placeholder": "192.168.1.50",
+      "help": "Address of your WLED device on your network."
+    }
+  ],
+  "actions": [
+    {
+      "id": "on",
+      "name": "Turn on",
+      "request": {
+        "method": "POST",
+        "url": "http://{config.host}/json/state",
+        "body": {
+          "on": true
+        }
+      }
+    },
+    {
+      "id": "off",
+      "name": "Turn off",
+      "request": {
+        "method": "POST",
+        "url": "http://{config.host}/json/state",
+        "body": {
+          "on": false
+        }
+      }
+    },
+    {
+      "id": "toggle",
+      "name": "Toggle",
+      "request": {
+        "method": "POST",
+        "url": "http://{config.host}/json/state",
+        "body": {
+          "on": "t"
+        }
+      }
+    },
+    {
+      "id": "preset",
+      "name": "Load preset",
+      "params": [
+        {
+          "key": "preset",
+          "label": "Preset number",
+          "type": "number",
+          "default": 1
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "http://{config.host}/win?PL={param.preset}"
+      }
+    }
+  ],
+  "state": {
+    "poll": [
+      {
+        "id": "state",
+        "intervalSec": 5,
+        "request": {
+          "method": "GET",
+          "url": "http://{config.host}/json/state"
+        },
+        "map": {
+          "on": "on",
+          "brightness": "bri",
+          "preset": "ps"
+        }
+      }
+    ]
+  }
+}

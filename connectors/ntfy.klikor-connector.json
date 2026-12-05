@@ -1,0 +1,80 @@
+{
+  "klikorConnector": 1,
+  "id": "ntfy",
+  "name": "ntfy Notifications",
+  "version": "1.0.0",
+  "author": "Klikor",
+  "description": "Send a push notification to your phone through ntfy from a button press.",
+  "setup": [
+    "Pick a long random topic name and enter it as the topic.",
+    "Subscribe to the same topic in the ntfy app on your phone.",
+    "Turn on Enable."
+  ],
+  "hosts": [
+    "ntfy.sh"
+  ],
+  "config": [
+    {
+      "key": "topic",
+      "label": "Topic",
+      "type": "text",
+      "required": true,
+      "help": "Anyone who knows the topic can read it, so pick a long random name."
+    }
+  ],
+  "actions": [
+    {
+      "id": "send",
+      "name": "Send notification",
+      "request": {
+        "method": "POST",
+        "url": "https://ntfy.sh/{config.topic}",
+        "headers": {
+          "Title": "{param.title}"
+        },
+        "body": "{param.message}"
+      },
+      "params": [
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "Klikor"
+        },
+        {
+          "key": "message",
+          "label": "Message",
+          "type": "text",
+          "default": "Button pressed"
+        }
+      ]
+    },
+    {
+      "id": "send_urgent",
+      "name": "Send urgent notification",
+      "request": {
+        "method": "POST",
+        "url": "https://ntfy.sh/{config.topic}",
+        "headers": {
+          "Title": "{param.title}",
+          "Priority": "urgent"
+        },
+        "body": "{param.message}"
+      },
+      "params": [
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "Klikor"
+        },
+        {
+          "key": "message",
+          "label": "Message",
+          "type": "text",
+          "default": "Button pressed"
+        }
+      ]
+    }
+  ]
+}

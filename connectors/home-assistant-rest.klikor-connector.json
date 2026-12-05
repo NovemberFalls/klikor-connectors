@@ -1,0 +1,70 @@
+{
+  "klikorConnector": 1,
+  "id": "home-assistant-rest",
+  "name": "Home Assistant (REST)",
+  "version": "1.0.0",
+  "author": "Klikor",
+  "description": "Toggle one Home Assistant entity and show its state, using a long-lived access token.",
+  "setup": [
+    "In Home Assistant open your profile, then Security, and create a long-lived access token.",
+    "Enter the address and port of your Home Assistant server, for example 192.168.1.10:8123.",
+    "Paste the token, enter the entity to control such as light.living_room, and choose Save.",
+    "Turn on Enable.",
+    "Put {c_home_assistant_rest.state.state} in a button label to show whether the entity is on or off."
+  ],
+  "hosts": ["config:host"],
+  "config": [
+    { "key": "host", "label": "Home Assistant address", "type": "host", "required": true, "placeholder": "192.168.1.10:8123", "help": "Host and port of your Home Assistant server." },
+    { "key": "token", "label": "Long-lived access token", "type": "secret", "required": true, "help": "Create one in your Home Assistant profile." },
+    { "key": "entity", "label": "Entity ID", "type": "text", "required": true, "placeholder": "light.living_room" }
+  ],
+  "actions": [
+    {
+      "id": "toggle",
+      "name": "Toggle",
+      "request": {
+        "method": "POST",
+        "url": "http://{config.host}/api/services/homeassistant/toggle",
+        "headers": { "Authorization": "Bearer {config.token}" },
+        "body": { "entity_id": "{config.entity}" }
+      }
+    },
+    {
+      "id": "turn_on",
+      "name": "Turn on",
+      "request": {
+        "method": "POST",
+        "url": "http://{config.host}/api/services/homeassistant/turn_on",
+        "headers": { "Authorization": "Bearer {config.token}" },
+        "body": { "entity_id": "{config.entity}" }
+      }
+    },
+    {
+      "id": "turn_off",
+      "name": "Turn off",
+      "request": {
+        "method": "POST",
+        "url": "http://{config.host}/api/services/homeassistant/turn_off",
+        "headers": { "Authorization": "Bearer {config.token}" },
+        "body": { "entity_id": "{config.entity}" }
+      }
+    }
+  ],
+  "state": {
+    "poll": [
+      {
+        "id": "entity",
+        "intervalSec": 5,
+        "request": {
+          "method": "GET",
+          "url": "http://{config.host}/api/states/{config.entity}",
+          "headers": { "Authorization": "Bearer {config.token}" }
+        },
+        "map": {
+          "state": "state",
+          "name": "attributes.friendly_name"
+        }
+      }
+    ]
+  }
+}

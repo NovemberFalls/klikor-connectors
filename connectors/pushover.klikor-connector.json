@@ -1,0 +1,61 @@
+{
+  "klikorConnector": 1,
+  "id": "pushover",
+  "name": "Pushover",
+  "version": "1.0.0",
+  "author": "Klikor",
+  "description": "Send a push notification through Pushover from a button press.",
+  "setup": [
+    "Create an application in your Pushover account and copy its application token.",
+    "Copy your user key from the Pushover dashboard.",
+    "Paste both values and choose Save.",
+    "Turn on Enable."
+  ],
+  "hosts": [
+    "api.pushover.net"
+  ],
+  "config": [
+    {
+      "key": "appToken",
+      "label": "Application token",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "userKey",
+      "label": "User key",
+      "type": "secret",
+      "required": true
+    }
+  ],
+  "actions": [
+    {
+      "id": "send",
+      "name": "Send notification",
+      "request": {
+        "method": "POST",
+        "url": "https://api.pushover.net/1/messages.json",
+        "body": {
+          "token": "{config.appToken}",
+          "user": "{config.userKey}",
+          "title": "{param.title}",
+          "message": "{param.message}"
+        }
+      },
+      "params": [
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "Klikor"
+        },
+        {
+          "key": "message",
+          "label": "Message",
+          "type": "text",
+          "default": "Button pressed"
+        }
+      ]
+    }
+  ]
+}

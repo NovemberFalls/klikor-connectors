@@ -1,0 +1,64 @@
+{
+  "klikorConnector": 1,
+  "id": "gotify",
+  "name": "Gotify",
+  "version": "1.0.0",
+  "author": "Klikor",
+  "description": "Send a push notification to your own Gotify server from a button press.",
+  "setup": [
+    "Enter the address of your Gotify server, for example gotify.example.com.",
+    "Create an application in Gotify and paste its token.",
+    "Choose Save.",
+    "Turn on Enable."
+  ],
+  "hosts": [
+    "config:server"
+  ],
+  "config": [
+    {
+      "key": "server",
+      "label": "Gotify server",
+      "type": "host",
+      "required": true,
+      "placeholder": "gotify.example.com"
+    },
+    {
+      "key": "appToken",
+      "label": "App token",
+      "type": "secret",
+      "required": true
+    }
+  ],
+  "actions": [
+    {
+      "id": "send",
+      "name": "Send notification",
+      "request": {
+        "method": "POST",
+        "url": "https://{config.server}/message",
+        "headers": {
+          "X-Gotify-Key": "{config.appToken}"
+        },
+        "body": {
+          "title": "{param.title}",
+          "message": "{param.message}",
+          "priority": 5
+        }
+      },
+      "params": [
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "Klikor"
+        },
+        {
+          "key": "message",
+          "label": "Message",
+          "type": "text",
+          "default": "Button pressed"
+        }
+      ]
+    }
+  ]
+}

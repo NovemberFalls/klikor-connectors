@@ -1,0 +1,78 @@
+{
+  "klikorConnector": 1,
+  "id": "elgato-key-light",
+  "name": "Elgato Key Light",
+  "version": "1.0.0",
+  "author": "Klikor",
+  "description": "Turn an Elgato Key Light on or off and show its brightness and color temperature.",
+  "setup": [
+    "Find the IP address of your Key Light in your router or the Elgato Control Center app.",
+    "Enter the address followed by port 9123, for example 192.168.1.60:9123, and choose Save.",
+    "Put {c_elgato_key_light.state.on} in a button label to show 1 when the light is on.",
+    "Turn on Enable."
+  ],
+  "hosts": [
+    "config:host"
+  ],
+  "config": [
+    {
+      "key": "host",
+      "label": "Light address",
+      "type": "host",
+      "required": true,
+      "placeholder": "192.168.1.60:9123",
+      "help": "Include port 9123 after the address."
+    }
+  ],
+  "actions": [
+    {
+      "id": "on",
+      "name": "Turn on",
+      "request": {
+        "method": "PUT",
+        "url": "http://{config.host}/elgato/lights",
+        "body": {
+          "numberOfLights": 1,
+          "lights": [
+            {
+              "on": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "off",
+      "name": "Turn off",
+      "request": {
+        "method": "PUT",
+        "url": "http://{config.host}/elgato/lights",
+        "body": {
+          "numberOfLights": 1,
+          "lights": [
+            {
+              "on": 0
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "state": {
+    "poll": [
+      {
+        "id": "light",
+        "intervalSec": 5,
+        "request": {
+          "method": "GET",
+          "url": "http://{config.host}/elgato/lights"
+        },
+        "map": {
+          "on": "lights.0.on",
+          "brightness": "lights.0.brightness",
+          "temperature": "lights.0.temperature"
+        }
+      }
+    ]
+  }
+}

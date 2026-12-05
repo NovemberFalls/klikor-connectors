@@ -1,0 +1,41 @@
+{
+  "klikorConnector": 1,
+  "id": "github-status",
+  "name": "GitHub Status",
+  "version": "1.0.0",
+  "author": "Klikor",
+  "description": "Shows the current GitHub service status on a button tile.",
+  "setup": [
+    "Nothing to fill in. Install it and turn on Enable.",
+    "Put {c_github_status.state.description} in a button label to show the current status."
+  ],
+  "hosts": ["www.githubstatus.com"],
+  "config": [],
+  "actions": [
+    {
+      "id": "refresh",
+      "name": "Refresh",
+      "description": "Fetch the current GitHub status.",
+      "request": {
+        "method": "GET",
+        "url": "https://www.githubstatus.com/api/v2/status.json"
+      }
+    }
+  ],
+  "state": {
+    "poll": [
+      {
+        "id": "status",
+        "intervalSec": 60,
+        "request": {
+          "method": "GET",
+          "url": "https://www.githubstatus.com/api/v2/status.json"
+        },
+        "map": {
+          "description": "status.description",
+          "indicator": "status.indicator"
+        }
+      }
+    ]
+  }
+}

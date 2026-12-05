@@ -1,0 +1,77 @@
+{
+  "klikorConnector": 1,
+  "id": "shelly",
+  "name": "Shelly Switch",
+  "version": "1.0.0",
+  "author": "Klikor",
+  "description": "Turn a Shelly Gen 2 or newer plug or relay on, off or toggle it, and show power use.",
+  "setup": [
+    "Find the IP address of your Shelly device in your router or the Shelly app.",
+    "Enter that address in the Shelly address field.",
+    "Enter the switch channel. Enter 0 for the first switch.",
+    "Put {c_shelly.state.on} in a button label to show whether it is on, then choose Save.",
+    "Turn on Enable."
+  ],
+  "hosts": [
+    "config:host"
+  ],
+  "config": [
+    {
+      "key": "host",
+      "label": "Shelly address",
+      "type": "host",
+      "required": true,
+      "placeholder": "192.168.1.60"
+    },
+    {
+      "key": "channel",
+      "label": "Switch channel",
+      "type": "text",
+      "placeholder": "0",
+      "help": "Enter 0 for the first switch."
+    }
+  ],
+  "actions": [
+    {
+      "id": "on",
+      "name": "Turn on",
+      "request": {
+        "method": "GET",
+        "url": "http://{config.host}/rpc/Switch.Set?id={config.channel}&on=true"
+      }
+    },
+    {
+      "id": "off",
+      "name": "Turn off",
+      "request": {
+        "method": "GET",
+        "url": "http://{config.host}/rpc/Switch.Set?id={config.channel}&on=false"
+      }
+    },
+    {
+      "id": "toggle",
+      "name": "Toggle",
+      "request": {
+        "method": "GET",
+        "url": "http://{config.host}/rpc/Switch.Toggle?id={config.channel}"
+      }
+    }
+  ],
+  "state": {
+    "poll": [
+      {
+        "id": "switch",
+        "intervalSec": 5,
+        "request": {
+          "method": "GET",
+          "url": "http://{config.host}/rpc/Switch.GetStatus?id={config.channel}"
+        },
+        "map": {
+          "on": "output",
+          "power": "apower",
+          "voltage": "voltage"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "klikorConnector": 1,
+  "id": "octoprint",
+  "name": "OctoPrint",
+  "version": "1.0.0",
+  "author": "Klikor",
+  "description": "Pause, resume, start or cancel a print on OctoPrint and show the job progress.",
+  "setup": [
+    "In OctoPrint open Settings, then API, and copy your API key.",
+    "Enter the address of your OctoPrint server and paste the API key.",
+    "Choose Save, then put {c_octoprint.state.progress} in a button label to show percent complete.",
+    "Turn on Enable."
+  ],
+  "hosts": [
+    "config:host"
+  ],
+  "config": [
+    {
+      "key": "host",
+      "label": "OctoPrint address",
+      "type": "host",
+      "required": true,
+      "placeholder": "192.168.1.80"
+    },
+    {
+      "key": "apiKey",
+      "label": "API key",
+      "type": "secret",
+      "required": true
+    }
+  ],
+  "actions": [
+    {
+      "id": "pause_toggle",
+      "name": "Pause or resume",
+      "request": {
+        "method": "POST",
+        "url": "http://{config.host}/api/job",
+        "headers": {
+          "X-Api-Key": "{config.apiKey}"
+        },
+        "body": {
+          "command": "pause",
+          "action": "toggle"
+        }
+      }
+    },
+    {
+      "id": "cancel",
+      "name": "Cancel print",
+      "request": {
+        "method": "POST",
+        "url": "http://{config.host}/api/job",
+        "headers": {
+          "X-Api-Key": "{config.apiKey}"
+        },
+        "body": {
+          "command": "cancel"
+        }
+      }
+    },
+    {
+      "id": "start",
+      "name": "Start print",
+      "request": {
+        "method": "POST",
+        "url": "http://{config.host}/api/job",
+        "headers": {
+          "X-Api-Key": "{config.apiKey}"
+        },
+        "body": {
+          "command": "start"
+        }
+      }
+    }
+  ],
+  "state": {
+    "poll": [
+      {
+        "id": "job",
+        "intervalSec": 10,
+        "request": {
+          "method": "GET",
+          "url": "http://{config.host}/api/job",
+          "headers": {
+            "X-Api-Key": "{config.apiKey}"
+          }
+        },
+        "map": {
+          "state": "state",
+          "progress": "progress.completion",
+          "file": "job.file.name",
+          "timeLeft": "progress.printTimeLeft"
+        }
+      }
+    ]
+  }
+}

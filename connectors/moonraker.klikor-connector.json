@@ -1,0 +1,78 @@
+{
+  "klikorConnector": 1,
+  "id": "moonraker",
+  "name": "Klipper (Moonraker)",
+  "version": "1.0.0",
+  "author": "Klikor",
+  "description": "Pause, resume or cancel a print on a Klipper printer through Moonraker and show progress.",
+  "setup": [
+    "Enter the address and port of Moonraker, for example 192.168.1.70:7125, and choose Save.",
+    "This works when Moonraker allows the Klikor PC as a trusted client.",
+    "Put {c_moonraker.state.progress} in a button label to show progress.",
+    "Turn on Enable."
+  ],
+  "hosts": [
+    "config:host"
+  ],
+  "config": [
+    {
+      "key": "host",
+      "label": "Moonraker address",
+      "type": "host",
+      "required": true,
+      "placeholder": "192.168.1.70:7125"
+    }
+  ],
+  "actions": [
+    {
+      "id": "pause",
+      "name": "Pause print",
+      "request": {
+        "method": "POST",
+        "url": "http://{config.host}/printer/print/pause"
+      }
+    },
+    {
+      "id": "resume",
+      "name": "Resume print",
+      "request": {
+        "method": "POST",
+        "url": "http://{config.host}/printer/print/resume"
+      }
+    },
+    {
+      "id": "cancel",
+      "name": "Cancel print",
+      "request": {
+        "method": "POST",
+        "url": "http://{config.host}/printer/print/cancel"
+      }
+    },
+    {
+      "id": "emergency_stop",
+      "name": "Emergency stop",
+      "description": "Halts the printer immediately. A restart of Klipper is needed afterwards.",
+      "request": {
+        "method": "POST",
+        "url": "http://{config.host}/printer/emergency_stop"
+      }
+    }
+  ],
+  "state": {
+    "poll": [
+      {
+        "id": "print",
+        "intervalSec": 10,
+        "request": {
+          "method": "GET",
+          "url": "http://{config.host}/printer/objects/query?print_stats&display_status"
+        },
+        "map": {
+          "state": "result.status.print_stats.state",
+          "file": "result.status.print_stats.filename",
+          "progress": "result.status.display_status.progress"
+        }
+      }
+    ]
+  }
+}

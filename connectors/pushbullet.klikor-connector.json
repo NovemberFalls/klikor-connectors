@@ -1,0 +1,56 @@
+{
+  "klikorConnector": 1,
+  "id": "pushbullet",
+  "name": "Pushbullet",
+  "version": "1.0.0",
+  "author": "Klikor",
+  "description": "Send a note to your devices through Pushbullet from a button press.",
+  "setup": [
+    "Open your Pushbullet account settings and create an access token.",
+    "Paste the token and choose Save.",
+    "Turn on Enable."
+  ],
+  "hosts": [
+    "api.pushbullet.com"
+  ],
+  "config": [
+    {
+      "key": "token",
+      "label": "Access token",
+      "type": "secret",
+      "required": true
+    }
+  ],
+  "actions": [
+    {
+      "id": "send",
+      "name": "Send note",
+      "request": {
+        "method": "POST",
+        "url": "https://api.pushbullet.com/v2/pushes",
+        "headers": {
+          "Access-Token": "{config.token}"
+        },
+        "body": {
+          "type": "note",
+          "title": "{param.title}",
+          "body": "{param.message}"
+        }
+      },
+      "params": [
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "Klikor"
+        },
+        {
+          "key": "message",
+          "label": "Message",
+          "type": "text",
+          "default": "Button pressed"
+        }
+      ]
+    }
+  ]
+}

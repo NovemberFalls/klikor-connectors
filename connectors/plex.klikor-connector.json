@@ -1,0 +1,67 @@
+{
+  "klikorConnector": 1,
+  "id": "plex",
+  "name": "Plex Media Server",
+  "version": "1.0.0",
+  "author": "Klikor",
+  "description": "Scan all Plex libraries and show how many streams are playing and what is on.",
+  "setup": [
+    "Find your Plex token in the Plex web app, in the XML view of any library item.",
+    "Enter the Plex address with port 32400 and paste the token.",
+    "Choose Save, then put {c_plex.state.playing} in a button label to show active streams.",
+    "Turn on Enable."
+  ],
+  "hosts": [
+    "config:host"
+  ],
+  "config": [
+    {
+      "key": "host",
+      "label": "Plex address",
+      "type": "host",
+      "required": true,
+      "placeholder": "192.168.1.80:32400"
+    },
+    {
+      "key": "token",
+      "label": "Plex token",
+      "type": "secret",
+      "required": true
+    }
+  ],
+  "actions": [
+    {
+      "id": "scan",
+      "name": "Scan all libraries",
+      "request": {
+        "method": "GET",
+        "url": "http://{config.host}/library/sections/all/refresh",
+        "headers": {
+          "X-Plex-Token": "{config.token}",
+          "Accept": "application/json"
+        }
+      }
+    }
+  ],
+  "state": {
+    "poll": [
+      {
+        "id": "sessions",
+        "intervalSec": 15,
+        "request": {
+          "method": "GET",
+          "url": "http://{config.host}/status/sessions",
+          "headers": {
+            "X-Plex-Token": "{config.token}",
+            "Accept": "application/json"
+          }
+        },
+        "map": {
+          "playing": "MediaContainer.size",
+          "title": "MediaContainer.Metadata.0.title",
+          "user": "MediaContainer.Metadata.0.User.title"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "klikorConnector": 1,
+  "id": "tasmota",
+  "name": "Tasmota Device",
+  "version": "1.0.0",
+  "author": "Klikor",
+  "description": "Turn a Tasmota device on, off or toggle it, and show its power state.",
+  "setup": [
+    "Find the IP address of your Tasmota device in your router.",
+    "Enter that address in the Tasmota address field and choose Save.",
+    "This only works when the device has no web password set.",
+    "Put {c_tasmota.state.power} in a button label to show ON or OFF.",
+    "Turn on Enable."
+  ],
+  "hosts": [
+    "config:host"
+  ],
+  "config": [
+    {
+      "key": "host",
+      "label": "Tasmota address",
+      "type": "host",
+      "required": true,
+      "placeholder": "192.168.1.70"
+    }
+  ],
+  "actions": [
+    {
+      "id": "on",
+      "name": "Turn on",
+      "request": {
+        "method": "GET",
+        "url": "http://{config.host}/cm?cmnd=Power%20On"
+      }
+    },
+    {
+      "id": "off",
+      "name": "Turn off",
+      "request": {
+        "method": "GET",
+        "url": "http://{config.host}/cm?cmnd=Power%20Off"
+      }
+    },
+    {
+      "id": "toggle",
+      "name": "Toggle",
+      "request": {
+        "method": "GET",
+        "url": "http://{config.host}/cm?cmnd=Power%20Toggle"
+      }
+    }
+  ],
+  "state": {
+    "poll": [
+      {
+        "id": "power",
+        "intervalSec": 5,
+        "request": {
+          "method": "GET",
+          "url": "http://{config.host}/cm?cmnd=Power"
+        },
+        "map": {
+          "power": "POWER"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "klikorConnector": 1,
+  "id": "my-connector",
+  "name": "My Connector",
+  "version": "1.0.0",
+  "author": "Your name",
+  "description": "One sentence saying what this connector does.",
+  "setup": [
+    "Sign in to the service and create an API token.",
+    "Paste the token into the API token field and choose Save.",
+    "Turn on Enable."
+  ],
+  "hosts": [
+    "api.example.com"
+  ],
+  "config": [
+    {
+      "key": "token",
+      "label": "API token",
+      "type": "secret",
+      "required": true,
+      "help": "Created in the service's account settings."
+    },
+    {
+      "key": "room",
+      "label": "Room name",
+      "type": "text",
+      "required": false,
+      "placeholder": "office"
+    }
+  ],
+  "actions": [
+    {
+      "id": "turn_on",
+      "name": "Turn on",
+      "description": "Turns the device on.",
+      "request": {
+        "method": "POST",
+        "url": "https://api.example.com/v1/devices/{param.device}/on",
+        "headers": {
+          "Authorization": "Bearer {config.token}"
+        },
+        "body": {
+          "room": "{config.room}"
+        }
+      },
+      "params": [
+        {
+          "key": "device",
+          "label": "Device",
+          "type": "text",
+          "default": "lamp"
+        }
+      ]
+    }
+  ],
+  "state": {
+    "poll": [
+      {
+        "id": "status",
+        "intervalSec": 30,
+        "request": {
+          "method": "GET",
+          "url": "https://api.example.com/v1/status",
+          "headers": {
+            "Authorization": "Bearer {config.token}"
+          }
+        },
+        "map": {
+          "power": "data.power",
+          "name": "data.devices.0.name"
+        }
+      }
+    ]
+  }
+}
